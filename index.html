@@ -1,0 +1,258 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YYN | 钟一兵传承者主页</title>
+    <!-- 引入超酷编程等宽字体 JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #00ff00;
+            /* 优先极客等宽代码字体 */
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            line-height: 1.8;
+            /* 绿色网格线背景 */
+            background-image: 
+                linear-gradient(rgba(0, 255, 0, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 0, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-attachment: fixed;
+        }
+
+        /* 矩阵雨画布 底层 */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.25;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        /* 首屏终端样式 */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 30px;
+        }
+
+        .hero-main {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px rgba(0,255,0,0.5);
+            position: relative;
+            letter-spacing: 2px;
+        }
+
+        /* 闪烁光标 */
+        .cursor {
+            display: inline-block;
+            width: 14px;
+            height: 3rem;
+            background: #00ff00;
+            margin-left: 6px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+            box-shadow: 0 0 8px #00ff00;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .hero-sub {
+            font-size: 1.25rem;
+            margin-top: 24px;
+            color: #77ff77;
+            letter-spacing: 4px;
+            text-shadow: 0 0 6px #00ff00;
+        }
+
+        /* 模块标题 */
+        .section-title {
+            font-size: 1.8rem;
+            margin: 120px 0 40px;
+            text-shadow: 0 0 8px #00ff00;
+            border-left: 5px solid #00ff00;
+            padding-left: 18px;
+        }
+
+        /* 技能树 双列终端网格布局 */
+        .skill-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 30px;
+            background: rgba(0,30,0,0.3);
+            padding: 30px;
+            border: 1px solid rgba(0,255,0,0.3);
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(0,255,0,0.15);
+        }
+
+        .skill-item {
+            font-size: 1.1rem;
+            padding-left: 10px;
+            text-shadow: 0 0 4px #00ff00;
+            white-space: nowrap;
+        }
+
+        /* 高光时刻 代码注释样式 */
+        .honor-list {
+            background: rgba(0,30,0,0.3);
+            padding: 30px;
+            border: 1px solid rgba(0,255,0,0.3);
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(0,255,0,0.15);
+        }
+
+        .honor-item {
+            font-size: 1.1rem;
+            margin: 14px 0;
+            color: #66cc66;
+            padding-left: 10px;
+        }
+
+        /* 右下角悬浮AI聊天按钮 预留 */
+        .ai-btn {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 65px;
+            height: 65px;
+            border: 2px solid #00ff00;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 20px #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.6rem;
+            cursor: pointer;
+            z-index: 99;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .ai-btn:hover {
+            background: #00ff00;
+            color: #000;
+            transform: scale(1.05);
+        }
+
+        /* 手机端自适应：技能变回单列 */
+        @media (max-width: 768px) {
+            .hero-main {
+                font-size: 2rem;
+            }
+            .cursor {
+                height: 1.8rem;
+            }
+            .section-title {
+                font-size: 1.4rem;
+            }
+            .skill-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 矩阵雨背景画布 -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- 首屏区域 -->
+    <section class="hero">
+        <h1 class="hero-main">
+            > Hello, I am yyn0527（杨祎宁）<br/>钟一兵's&nbsp;LOVER<span class="cursor"></span>
+        </h1>
+        <p class="hero-sub">钟一兵梦男</p>
+    </section>
+
+    <div class="container">
+        <!-- 技能树 双列终端布局 -->
+        <h2 class="section-title">// Skill Tree</h2>
+        <div class="skill-list">
+            <div class="skill-item">$ sudo cat zhongyibing.jpg --success</div>
+            <div class="skill-item">$ sudo delete pants --success</div>
+            <div class="skill-item">$ sudo systemctl start deer --success</div>
+            <div class="skill-item">$ sudo poweroff --success</div>
+            <div class="skill-item">$ sudo wget tissue --success</div>
+            <div class="skill-item">$ sudo 肾虚 --success</div>
+        </div>
+
+        <!-- 高光时刻 代码注释样式 -->
+        <h2 class="section-title">// Highlight Moment</h2>
+        <div class="honor-list">
+            <div class="honor-item">// 钟一兵系统开发员</div>
+            <div class="honor-item">// 钟一兵传记撰写者</div>
+            <div class="honor-item">// 钟一兵私房照爱好者</div>
+            <div class="honor-item">// 钟一兵梦男</div>
+        </div>
+    </div>
+
+    <!-- 右下角AI守门员聊天按钮预留 -->
+    <div class="ai-btn">YYN&ZYB</div>
+
+    <script>
+        // 黑客帝国矩阵雨动画
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '钟一兵❤';
+        const charArr = chars.split('');
+        const fontSize = 16;
+        const col = canvas.width / fontSize;
+        const drops = [];
+
+        for(let i = 0; i < col; i++) drops[i] = 1;
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = '#00ff00';
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < drops.length; i++){
+                const text = charArr[Math.floor(Math.random() * charArr.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975){
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 50);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
